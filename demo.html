@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Demo — Finestra di rilascio IBM DevOps Deploy</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.4rem; }
+  fieldset { border: 1px solid #8884; border-radius: 8px; margin-bottom: 1.5rem; }
+  label { display: block; margin: 0.5rem 0 0.2rem; font-size: 0.9rem; }
+  input { width: 100%; padding: 0.4rem; box-sizing: border-box; }
+  .row { display: flex; gap: 1rem; }
+  .row > div { flex: 1; }
+  button { padding: 0.6rem 1.2rem; margin-top: 1rem; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+  th, td { border-bottom: 1px solid #8884; padding: 0.4rem; text-align: left; }
+  .ok { color: #1a7f37; }
+  .err { color: #c0392b; }
+  #plan-status, #apply-status { font-size: 0.85rem; opacity: 0.8; }
+</style>
+</head>
+<body>
+  <h1>Finestra di rilascio: solo martedì 8:00–18:00</h1>
+  <p>Calcola (e opzionalmente applica) le finestre di blackout su IBM DevOps Deploy per il mese scelto, richiamando <code>calendar_api.py</code>.</p>
+
+  <fieldset>
+    <legend>1. Genera il piano</legend>
+    <div class="row">
+      <div>
+        <label for="year">Anno</label>
+        <input id="year" type="number" value="2026">
+      </div>
+      <div>
+        <label for="month">Mese</label>
+        <input id="month" type="number" min="1" max="12" value="7">
+      </div>
+    </div>
+    <button id="btn-plan">Genera piano</button>
+    <div id="plan-status"></div>
+    <table id="plan-table" hidden>
+      <thead><tr><th>#</th><th>Da</th><th>A</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </fieldset>
+
+  <fieldset>
+    <legend>2. Applica su IBM DevOps Deploy (opzionale)</legend>
+    <label for="server">Server</label>
+    <input id="server" placeholder="https://ucd.example.com:8443">
+    <div class="row">
+      <div>
+        <label for="app">Applicazione</label>
+        <input id="app" placeholder="MyApp">
+      </div>
+      <div>
+        <label for="env">Ambiente</label>
+        <input id="env" placeholder="Production">
+      </div>
+    </div>
+    <label for="token">Token</label>
+    <input id="token" type="password" placeholder="token API">
+    <button id="btn-apply">Applica i blackout</button>
+    <div id="apply-status"></div>
+    <table id="apply-table" hidden>
+      <thead><tr><th>#</th><th>Nome</th><th>Esito</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </fieldset>
+
+<script>
+  let currentWindows = [];
+
+  async function generatePlan() {
+    const year = document.getElementById('year').value;
+    const month = document.getElementById('month').value;
+    const status = document.getElementById('plan-status');
+    status.textContent = 'Calcolo in corso...';
+    try {
+      const res = await fetch(`/api/plan?year=${year}&month=${month}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'errore');
+      currentWindows = data.windows;
+      status.textContent = `Finestra aperta: martedì ${data.open_start_hour}:00-${data.open_end_hour}:00. ${data.windows.length} blackout necessari.`;
+      const tbody = document.querySelector('#plan-table tbody');
+      tbody.innerHTML = '';
+      data.windows.forEach((w, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${i + 1}</td><td>${w.start}</td><td>${w.end}</td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('plan-table').hidden = false;
+    } catch (e) {
+      status.textContent = `Errore: ${e.message}`;
+    }
+  }
+
+  async function applyPlan() {
+    const year = document.getElementById('year').value;
+    const month = document.getElementById('month').value;
+    const server = document.getElementById('server').value;
+    const app = document.getElementById('app').value;
+    const env = document.getElementById('env').value;
+    const token = document.getElementById('token').value;
+    const status = document.getElementById('apply-status');
+
+    if (!server || !app || !env || !token) {
+      status.textContent = 'Compila server, applicazione, ambiente e token.';
+      return;
+    }
+
+    status.textContent = 'Applicazione in corso...';
+    try {
+      const res = await fetch('/api/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ year: Number(year), month: Number(month), server, app, env, token }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'errore');
+      status.textContent = `Chiamate eseguite verso ${data.url}`;
+      const tbody = document.querySelector('#apply-table tbody');
+      tbody.innerHTML = '';
+      data.results.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        const esito = r.ok ? `<span class="ok">OK</span>` : `<span class="err">ERRORE ${r.status_code ?? ''}: ${r.detail ?? ''}</span>`;
+        tr.innerHTML = `<td>${i + 1}</td><td>${r.name}</td><td>${esito}</td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('apply-table').hidden = false;
+    } catch (e) {
+      status.textContent = `Errore: ${e.message}`;
+    }
+  }
+
+  document.getElementById('btn-plan').addEventListener('click', generatePlan);
+  document.getElementById('btn-apply').addEventListener('click', applyPlan);
+</script>
+</body>
+</html>
