@@ -22,20 +22,31 @@ USO
            --app "MyApp" --env "Production" \
            --token "$UCD_TOKEN"
 
-PRIMA DI USARE --apply
+PRIMA DI USARE --apply (versione target: IBM DevOps Deploy 8.2)
 
-L'endpoint REST esatto per creare un blackout varia tra le versioni di
-IBM DevOps Deploy e non e' pubblicamente documentato in modo stabile.
-Verificalo in 2 minuti sul tuo server, prima della demo:
+La risorsa REST per i blackout si chiama "maintenanceBlackout" (non solo
+"blackout"), ma il path esatto puo' comunque variare. Il modo piu' rapido
+e affidabile per confermarlo sul TUO server 8.2, prima della demo, e' uno
+dei due:
 
-  1. Crea UN blackout a mano dalla UI (Application > Environments >
-     [ambiente] > Calendar > Add Blackout).
-  2. Apri gli strumenti sviluppatore del browser (F12) > tab Network,
-     mentre salvi il blackout.
-  3. Trova la request POST/PUT verso /rest/... e usa "Copy as cURL" per
-     vedere URL, metodo, header e payload esatti della tua versione.
-  4. Aggiorna BLACKOUT_ENDPOINT_TEMPLATE e build_payload() qui sotto di
-     conseguenza.
+  A) udclient (client CLI ufficiale, scaricabile dal server su
+     https://<server>/cli/udclient.jar):
+
+       udclient -weburl https://<server>:<porta> \
+           -username <user> -password <pass> \
+           help | grep -i -E "blackout|calendar"
+
+     Ti stampa i comandi esatti generati live dalla tua installazione:
+     zero ambiguita' di versione.
+
+  B) Crea UN blackout a mano dalla UI (Application > Environments >
+     [ambiente] > Calendar > Add Blackout), apri gli strumenti
+     sviluppatore del browser (F12) > tab Network mentre lo salvi, trova
+     la request POST/PUT verso /rest/... e usa "Copy as cURL" per vedere
+     URL, metodo, header e payload esatti.
+
+  Poi aggiorna BLACKOUT_ENDPOINT_TEMPLATE e build_payload() qui sotto di
+  conseguenza.
 """
 import argparse
 import calendar
@@ -46,9 +57,12 @@ OPEN_WEEKDAY = 1  # martedi (lunedi = 0)
 OPEN_START_HOUR = 8
 OPEN_END_HOUR = 18
 
-# TODO: CONFERMA questo endpoint per la tua versione (vedi istruzioni sopra).
+# TODO: CONFERMA questo endpoint per la tua versione 8.2 (vedi istruzioni
+# sopra: udclient help oppure Network tab). "maintenanceBlackout" e' il
+# nome noto della risorsa REST in IBM DevOps Deploy, ma il path completo
+# (nesting sotto environment, query params, ecc.) va verificato.
 BLACKOUT_ENDPOINT_TEMPLATE = (
-    "{server}/rest/deploy/application/{app}/environment/{env}/blackout"
+    "{server}/rest/deploy/application/{app}/environment/{env}/maintenanceBlackout"
 )
 
 
