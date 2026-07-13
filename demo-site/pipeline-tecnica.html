@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline tecnica — DevOps Pipeline z/OS</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">DevOps <span>z/OS</span></a>
+    <nav class="pages">
+      <a href="index.html">Panoramica</a>
+      <a href="flusso-generico.html">Flusso generico</a>
+      <a href="pipeline-tecnica.html" class="active">Pipeline tecnica</a>
+      <a href="personalizzazioni.html">Personalizzazioni</a>
+      <a href="glossario.html">Glossario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="kicker">Per il team tecnico</p>
+  <h1>La pipeline passo per passo</h1>
+  <p class="lead" style="color:var(--text-dim); max-width:70ch">
+    Ogni step così come gira dentro Jenkins, dal checkout al deploy sulle LPAR z/OS di destinazione.
+    I termini non familiari sono nel <a href="glossario.html">glossario</a>.
+  </p>
+
+  <h2>Prima di Jenkins: sviluppo e revisione</h2>
+  <ol class="step-list">
+    <li>
+      <h3>Editing in VS Code</h3>
+      <p style="color:var(--text-dim)">Lo sviluppatore lavora sul codice mainframe direttamente da VS Code.
+      Prima di condividere la modifica, lancia una <strong>build personale con DBB</strong>
+      (Dependency Based Build) per validare in locale che tutto compili correttamente.</p>
+    </li>
+    <li>
+      <h3>Commit, push, Pull Request<span class="tool-tag">Git / GitHub</span></h3>
+      <p style="color:var(--text-dim)">Il codice viene versionato su Git. Su GitHub si apre una Pull Request
+      dal branch di sviluppo verso il branch di collaudo. L'approvazione della PR (code review) è l'evento
+      che fa scattare tutto il resto.</p>
+    </li>
+  </ol>
+
+  <h2>Dentro Jenkins</h2>
+  <p style="color:var(--text-dim); max-width:70ch">
+    Jenkins è configurato come <strong>pipeline multibranch</strong>: scansiona i branch del repository e,
+    in base a un Jenkinsfile per branch, istanzia automaticamente una pipeline dedicata per ciascuno.
+    In pratica: aggiornamenti sul branch di collaudo fanno scattare la pipeline di collaudo, aggiornamenti
+    sul branch di produzione/release fanno scattare quella di produzione — ognuna con step e parametri propri.
+  </p>
+
+  <ol class="step-list">
+    <li>
+      <h3>Checkout <span class="tool-tag">Git → z/OS</span></h3>
+      <p style="color:var(--text-dim)">Jenkins recupera il codice dal repository e lo trasferisce sull'ambiente z/OS dove avverranno build e link-edit.</p>
+    </li>
+    <li>
+      <h3>Masticator <span class="tool-tag">custom</span></h3>
+      <p style="color:var(--text-dim)">Step sviluppato ad hoc: fa il parsing dei JCL e li parametrizza (nomi dataset, region, ambiente target...)
+      così lo stesso sorgente JCL funziona correttamente sia in collaudo sia in produzione senza modifiche manuali.</p>
+    </li>
+    <li>
+      <h3>Compilazione e link-edit <span class="tool-tag">DBB</span></h3>
+      <p style="color:var(--text-dim)">DBB compila e collega solo ciò che serve, basandosi sul grafo delle dipendenze reali del codice
+      (non un rebuild completo). Gli esiti — cosa è stato compilato, con quali dipendenze, con quale esito — vengono
+      salvati nel <strong>metadata store</strong> di DBB, la fonte di verità per la tracciabilità della build.</p>
+    </li>
+    <li>
+      <h3>Cessione e packaging <span class="tool-tag">buztool</span></h3>
+      <p style="color:var(--text-dim)">Gli artefatti prodotti dalla build vengono raccolti e confezionati con <code>buztool</code>
+      (IBM DevOps Deploy) in una <strong>component version</strong>: un pacchetto univoco, versionato,
+      pronto per essere distribuito.</p>
+    </li>
+    <li>
+      <h3>Consegna al server <span class="tool-tag">IBM DevOps Deploy (UCD)</span></h3>
+      <p style="color:var(--text-dim)">La component version viene inviata al server IBM DevOps Deploy, che la rende disponibile
+      per il deploy sugli ambienti configurati.</p>
+    </li>
+    <li>
+      <h3>Deploy</h3>
+      <p style="color:var(--text-dim)">Da qui in poi il comportamento cambia in base all'ambiente di destinazione:</p>
+      <div class="env-split">
+        <div class="env-box collaudo">
+          <h4>Collaudo</h4>
+          Il deploy parte automaticamente subito dopo la consegna al server, senza altre approvazioni.
+        </div>
+        <div class="env-box prod">
+          <h4>Produzione</h4>
+          Il deploy <strong>non</strong> parte in automatico. Deve rientrare in una
+          <strong>finestra di rilascio ★</strong> pianificata (calendario) e il workflow di
+          IBM DevOps Deploy invia una <strong>richiesta di approvazione a un tool esterno ★</strong>:
+          solo dopo la conferma il deploy viene eseguito.
+        </div>
+      </div>
+    </li>
+    <li>
+      <h3>Esecuzione sulle LPAR <span class="tool-tag">agente UCD</span></h3>
+      <p style="color:var(--text-dim)">Il deploy vero e proprio (copia dei load module, aggiornamento dataset, ecc.)
+      è eseguito da un agente IBM DevOps Deploy installato sulle LPAR z/OS di destinazione.</p>
+    </li>
+  </ol>
+
+  <h2>Componenti coinvolti</h2>
+  <table>
+    <thead><tr><th>Componente</th><th>Ruolo</th><th>Dove gira</th></tr></thead>
+    <tbody>
+      <tr><td>VS Code</td><td>Editing del codice, build personale di verifica</td><td>Postazione sviluppatore</td></tr>
+      <tr><td>Git / GitHub</td><td>Versionamento, Pull Request, trigger della pipeline</td><td>SaaS / repository centrale</td></tr>
+      <tr><td>Jenkins</td><td>Orchestratore della pipeline (multibranch)</td><td>Server Jenkins (controller + agent)</td></tr>
+      <tr><td>Masticator</td><td>Parsing e parametrizzazione dei JCL</td><td>Step custom nella pipeline, su z/OS</td></tr>
+      <tr><td>DBB</td><td>Build e link-edit basati sulle dipendenze, metadata store</td><td>z/OS</td></tr>
+      <tr><td>buztool / IBM DevOps Deploy</td><td>Packaging in component version, orchestrazione del deploy</td><td>Server IBM DevOps Deploy (UCD)</td></tr>
+      <tr><td>Agente UCD</td><td>Esecuzione del deploy sull'ambiente target</td><td>LPAR z/OS di collaudo/produzione</td></tr>
+      <tr><td>Tool di approvazione esterno</td><td>Autorizzazione umana prima del deploy in produzione</td><td>Sistema esterno (change management)</td></tr>
+    </tbody>
+  </table>
+
+  <p><a href="personalizzazioni.html">→ Le 4 personalizzazioni fatte per questo progetto</a></p>
+</main>
+
+<footer class="site">Demo interna — pipeline DevOps per z/OS.</footer>
+</body>
+</html>

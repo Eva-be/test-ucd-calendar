@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossario — DevOps Pipeline z/OS</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">DevOps <span>z/OS</span></a>
+    <nav class="pages">
+      <a href="index.html">Panoramica</a>
+      <a href="flusso-generico.html">Flusso generico</a>
+      <a href="pipeline-tecnica.html">Pipeline tecnica</a>
+      <a href="personalizzazioni.html">Personalizzazioni</a>
+      <a href="glossario.html" class="active">Glossario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="kicker">Reference</p>
+  <h1>Glossario</h1>
+  <p class="lead" style="color:var(--text-dim); max-width:70ch">
+    Le sigle e i termini usati nelle altre pagine, spiegati in una riga.
+  </p>
+
+  <dl class="glossary">
+    <dt>z/OS</dt>
+    <dd>Il sistema operativo mainframe IBM su cui girano le applicazioni della banca.</dd>
+
+    <dt>LPAR</dt>
+    <dd>Logical Partition: una partizione logica del mainframe, isolata dalle altre, usata per esempio per separare collaudo e produzione.</dd>
+
+    <dt>JCL</dt>
+    <dd>Job Control Language: il linguaggio con cui si definiscono i job batch su z/OS (quali programmi eseguire, con quali dataset).</dd>
+
+    <dt>DBB (Dependency Based Build)</dt>
+    <dd>Il motore di build IBM che compila e collega solo ciò che è cambiato, basandosi sul grafo delle dipendenze reali del codice, e ne conserva la storia in un metadata store.</dd>
+
+    <dt>Metadata store</dt>
+    <dd>Il database di DBB dove restano tracciati gli esiti di ogni build: cosa è stato compilato, con quali dipendenze, quando.</dd>
+
+    <dt>Component version</dt>
+    <dd>Il pacchetto versionato prodotto dal packaging (buztool), pronto per essere distribuito da IBM DevOps Deploy.</dd>
+
+    <dt>IBM DevOps Deploy (ex UrbanCode Deploy / UCD)</dt>
+    <dd>Il prodotto che orchestra il deploy delle component version sugli ambienti target, tramite agenti installati sulle macchine di destinazione.</dd>
+
+    <dt>Pipeline multibranch (Jenkins)</dt>
+    <dd>Modalità di Jenkins che crea automaticamente una pipeline dedicata per ogni branch del repository, ciascuna con il proprio Jenkinsfile: un branch può attivare la pipeline di collaudo, un altro quella di produzione.</dd>
+
+    <dt>Pull Request (PR)</dt>
+    <dd>Richiesta di unire le modifiche di un branch in un altro, che passa per una revisione e un'approvazione prima di essere accettata.</dd>
+
+    <dt>Blackout window</dt>
+    <dd>Nel calendario di IBM DevOps Deploy, un intervallo in cui il deploy è bloccato. Le finestre di rilascio "aperte" si ottengono bloccando tutto il resto.</dd>
+
+    <dt>Masticator</dt>
+    <dd>Nome dello step custom di questa pipeline che fa parsing e parametrizzazione automatica dei JCL per l'ambiente di destinazione.</dd>
+
+    <dt>SSO (Single Sign-On)</dt>
+    <dd>Autenticazione unica: un solo login aziendale per accedere a più strumenti (IDE, Jenkins, IBM DevOps Deploy) invece di credenziali separate per ciascuno.</dd>
+  </dl>
+</main>
+
+<footer class="site">Demo interna — pipeline DevOps per z/OS.</footer>
+</body>
+</html>

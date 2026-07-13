@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personalizzazioni — DevOps Pipeline z/OS</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">DevOps <span>z/OS</span></a>
+    <nav class="pages">
+      <a href="index.html">Panoramica</a>
+      <a href="flusso-generico.html">Flusso generico</a>
+      <a href="pipeline-tecnica.html">Pipeline tecnica</a>
+      <a href="personalizzazioni.html" class="active">Personalizzazioni</a>
+      <a href="glossario.html">Glossario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="kicker">Cosa abbiamo aggiunto per questo progetto</p>
+  <h1>Le 4 personalizzazioni</h1>
+  <p class="lead" style="color:var(--text-dim); max-width:70ch">
+    La pipeline di base (checkout → build → package → deploy) è lo standard IBM Dependency Based Build
+    + IBM DevOps Deploy. Per rispondere alle esigenze operative e di controllo di questo cliente
+    abbiamo aggiunto quattro elementi specifici, riassunti qui.
+  </p>
+
+  <div class="card custom">
+    <h2 style="margin-top:0"><span class="badge-custom">★ 1</span> Masticator</h2>
+    <p><strong>Problema che risolve:</strong> i JCL contengono spesso riferimenti hard-coded (nomi dataset,
+    region, ambiente) che normalmente andrebbero adattati a mano ambiente per ambiente, con rischio di errore
+    e perdita di tempo.</p>
+    <p><strong>Come funziona:</strong> è uno step custom inserito nella pipeline Jenkins, prima della fase di
+    build. Fa il parsing dei JCL sorgenti e sostituisce i parametri in base all'ambiente di destinazione
+    (collaudo o produzione), usando regole e mapping definiti una volta sola.</p>
+    <p><strong>Valore per il cliente:</strong> lo stesso sorgente JCL è riutilizzabile su tutti gli ambienti
+    senza intervento manuale, eliminando una classe intera di errori da "dimenticanza di parametro".</p>
+  </div>
+
+  <div class="card custom">
+    <h2 style="margin-top:0"><span class="badge-custom">★ 2</span> Single Sign-On</h2>
+    <p><strong>Problema che risolve:</strong> credenziali separate per IDE, Jenkins e IBM DevOps Deploy
+    significano più utenze da gestire, più rischio di credenziali deboli o condivise, nessuna vista unica
+    su "chi ha fatto cosa".</p>
+    <p><strong>Come funziona:</strong> l'accesso a VS Code (per le funzioni lato server), a Jenkins e al
+    server IBM DevOps Deploy è stato integrato con il provider di identità della banca, così l'autenticazione
+    passa da un unico punto invece di credenziali locali per ogni strumento.</p>
+    <p><strong>Valore per il cliente:</strong> un'unica identità aziendale tracciata su tutta la catena,
+    coerente con le policy di sicurezza e di audit già in uso in banca (MFA, revoca centralizzata, ecc.).</p>
+  </div>
+
+  <div class="card custom">
+    <h2 style="margin-top:0"><span class="badge-custom">★ 3</span> Calendario delle finestre di rilascio</h2>
+    <p><strong>Problema che risolve:</strong> in produzione i rilasci non possono avvenire in qualsiasi momento:
+    servono fasce orarie predefinite, coerenti con le policy di change management della banca.</p>
+    <p><strong>Come funziona:</strong> IBM DevOps Deploy modella il calendario per "blackout" (intervalli in cui
+    il deploy è bloccato), non per finestre aperte: si blocca tutto tranne la fascia che si vuole lasciare
+    libera. Il risultato netto equivale a un'allow-list, ottenuta per complemento.</p>
+    <p style="color:var(--text-dim)">Esempio concreto già configurato in questo repository: finestra di rilascio
+    limitata al <strong>martedì 8:00–18:00</strong>. Vedi la
+    <a href="../demo-finestra-rilascio-martedi.md">guida passo-passo</a> e la
+    <a href="../demo.html">demo interattiva</a> che genera e applica i blackout via API.</p>
+    <p><strong>Valore per il cliente:</strong> nessun deploy in produzione fuori dalla finestra concordata,
+    verificabile direttamente nel calendario dell'ambiente.</p>
+  </div>
+
+  <div class="card custom">
+    <h2 style="margin-top:0"><span class="badge-custom">★ 4</span> Approvazione esterna</h2>
+    <p><strong>Problema che risolve:</strong> anche dentro la finestra di rilascio corretta, un deploy in
+    produzione non deve poter partire senza un'autorizzazione umana esplicita e tracciata, separata da chi
+    ha scritto o approvato il codice.</p>
+    <p><strong>Come funziona:</strong> quando il workflow di deploy in produzione parte su IBM DevOps Deploy,
+    prima di eseguire qualsiasi azione sull'ambiente invia una richiesta di approvazione a un
+    <strong>tool esterno</strong> di change management. Solo dopo la conferma da quel sistema il deploy
+    prosegue sull'agente z/OS di destinazione.</p>
+    <p><strong>Valore per il cliente:</strong> il gate di produzione non è "un bottone in una pipeline", ma
+    un processo di autorizzazione allineato allo strumento di governance già adottato dalla banca, con
+    traccia dell'approvazione fuori dalla pipeline stessa.</p>
+  </div>
+
+  <p><a href="pipeline-tecnica.html">← Torna alla pipeline tecnica completa</a></p>
+</main>
+
+<footer class="site">Demo interna — pipeline DevOps per z/OS.</footer>
+</body>
+</html>

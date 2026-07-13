@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps Pipeline z/OS — Panoramica</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">DevOps <span>z/OS</span></a>
+    <nav class="pages">
+      <a href="index.html" class="active">Panoramica</a>
+      <a href="flusso-generico.html">Flusso generico</a>
+      <a href="pipeline-tecnica.html">Pipeline tecnica</a>
+      <a href="personalizzazioni.html">Personalizzazioni</a>
+      <a href="glossario.html">Glossario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="kicker">Demo DevOps per mainframe z/OS</p>
+    <h1>Dal codice in VS Code al deploy in produzione, con i controlli che una banca richiede</h1>
+    <p class="lead">Una pipeline unica porta ogni modifica dallo sviluppo al collaudo e alla produzione,
+    automatizzando build e packaging ma lasciando alla banca il controllo su chi approva,
+    quando si può rilasciare in produzione e chi accede a cosa.</p>
+  </section>
+
+  <div class="value-grid">
+    <div class="value-card">
+      <h3>Tracciabilità end-to-end</h3>
+      <p>Ogni pacchetto rilasciato è collegato al commit, alla Pull Request e a chi l'ha approvata.</p>
+    </div>
+    <div class="value-card">
+      <h3>Separazione dei ruoli</h3>
+      <p>Chi scrive il codice non è chi lo approva, e chi lo approva non è chi preme "deploy" in produzione.</p>
+    </div>
+    <div class="value-card">
+      <h3>Nessun rilascio a sorpresa</h3>
+      <p>La produzione si aggiorna solo in finestre orarie pianificate e dopo un'approvazione esterna dedicata.</p>
+    </div>
+    <div class="value-card">
+      <h3>Stesso processo, ogni volta</h3>
+      <p>Jenkins orchestra sempre gli stessi passaggi: niente scorciatoie manuali sul mainframe.</p>
+    </div>
+  </div>
+
+  <h2>Come funziona, in un colpo d'occhio</h2>
+  <p style="color:var(--text-dim); max-width:70ch">
+    Clicca su ogni fase per un dettaglio rapido. Le fasi con il badge
+    <span class="badge-custom">★ Personalizzato</span> sono state adattate specificamente
+    per questo progetto — sono spiegate a fondo nella pagina
+    <a href="personalizzazioni.html">Personalizzazioni</a>.
+  </p>
+
+  <div class="pipeline">
+    <div class="stage-wrap">
+      <details class="stage">
+        <summary>
+          <span class="stage-num">1</span>
+          <span><span class="stage-title">Sviluppo<span class="stage-sub">VS Code</span></span></span>
+        </summary>
+        <div class="stage-body">Lo sviluppatore modifica il codice e lancia una build personale con DBB per verificare subito eventuali errori, prima di condividere nulla.</div>
+      </details>
+      <span class="arrow">→</span>
+    </div>
+    <div class="stage-wrap">
+      <details class="stage">
+        <summary>
+          <span class="stage-num">2</span>
+          <span><span class="stage-title">Commit &amp; PR<span class="stage-sub">Git / GitHub</span></span></span>
+        </summary>
+        <div class="stage-body">Push su Git e Pull Request verso il branch di collaudo. Un reviewer approva: solo allora il codice può proseguire.</div>
+      </details>
+      <span class="arrow">→</span>
+    </div>
+    <div class="stage-wrap">
+      <details class="stage">
+        <summary>
+          <span class="stage-num">3</span>
+          <span><span class="stage-title">Trigger pipeline<span class="stage-sub">Jenkins multibranch</span></span></span>
+        </summary>
+        <div class="stage-body">L'approvazione della PR fa scattare Jenkins, l'orchestratore. Ogni branch attiva la pipeline giusta: una per il collaudo, una per la produzione.</div>
+      </details>
+      <span class="arrow">→</span>
+    </div>
+    <div class="stage-wrap">
+      <details class="stage">
+        <summary>
+          <span class="stage-num">4</span>
+          <span><span class="stage-title">Checkout su z/OS<span class="stage-sub">Git → mainframe</span></span></span>
+        </summary>
+        <div class="stage-body">Jenkins recupera il codice dal repository e lo porta sull'ambiente z/OS dove avverrà la build.</div>
+      </details>
+      <span class="arrow">→</span>
+    </div>
+    <div class="stage-wrap">
+      <details class="stage custom">
+        <summary>
+          <span class="stage-num">5</span>
+          <span><span class="stage-title">Masticator<span class="stage-sub">step custom</span></span><br><span class="badge-custom">★ Personalizzato</span></span>
+        </summary>
+        <div class="stage-body">Analizza i JCL e li parametrizza automaticamente per l'ambiente di destinazione (dataset, region, ecc.).</div>
+      </details>
+      <span class="arrow">→</span>
+    </div>
+    <div class="stage-wrap">
+      <details class="stage">
+        <summary>
+          <span class="stage-num">6</span>
+          <span><span class="stage-title">Build &amp; Link-Edit<span class="stage-sub">DBB</span></span></span>
+        </summary>
+        <div class="stage-body">Compilazione e link-edit basati sulle dipendenze reali del codice. Gli esiti sono salvati nel metadata store di DBB.</div>
+      </details>
+      <span class="arrow">→</span>
+    </div>
+    <div class="stage-wrap">
+      <details class="stage">
+        <summary>
+          <span class="stage-num">7</span>
+          <span><span class="stage-title">Packaging<span class="stage-sub">buztool</span></span></span>
+        </summary>
+        <div class="stage-body">Il risultato della build viene confezionato in una "component version" pronta per il deploy.</div>
+      </details>
+      <span class="arrow">→</span>
+    </div>
+    <div class="stage-wrap">
+      <details class="stage">
+        <summary>
+          <span class="stage-num">8</span>
+          <span><span class="stage-title">Consegna<span class="stage-sub">IBM DevOps Deploy</span></span></span>
+        </summary>
+        <div class="stage-body">Il pacchetto viene inviato al server IBM DevOps Deploy (UCD), pronto per essere distribuito.</div>
+      </details>
+      <span class="arrow">→</span>
+    </div>
+    <div class="stage-wrap">
+      <details class="stage custom">
+        <summary>
+          <span class="stage-num">9</span>
+          <span><span class="stage-title">Deploy<span class="stage-sub">collaudo / produzione</span></span></span>
+        </summary>
+        <div class="stage-body">
+          Regole diverse per ogni ambiente — dettagli sotto.
+          <div class="env-split">
+            <div class="env-box collaudo"><h4>Collaudo</h4>automatico, subito dopo il packaging.</div>
+            <div class="env-box prod"><h4>Produzione</h4>manuale ★, dentro finestre di rilascio pianificate ★, dopo approvazione esterna ★.</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+  <p class="legend">Accesso a IDE, Jenkins e IBM DevOps Deploy protetto da <strong>Single Sign-On ★</strong> — vedi <a href="personalizzazioni.html">Personalizzazioni</a>.</p>
+
+  <h2>Approfondisci</h2>
+  <div class="nav-cards">
+    <a class="nav-card" href="flusso-generico.html">
+      <p class="kicker">Per tutti</p>
+      <h3>Flusso generico</h3>
+      <p>Le stesse fasi spiegate senza gergo tecnico: cosa succede, chi è coinvolto, perché conta per la banca.</p>
+    </a>
+    <a class="nav-card" href="pipeline-tecnica.html">
+      <p class="kicker">Per il team tecnico</p>
+      <h3>Pipeline tecnica</h3>
+      <p>Ogni step della pipeline Jenkins con i tool coinvolti, dove gira e cosa produce.</p>
+    </a>
+    <a class="nav-card" href="personalizzazioni.html">
+      <p class="kicker">Cosa abbiamo aggiunto</p>
+      <h3>Le 4 personalizzazioni</h3>
+      <p>Masticatore, Single Sign-On, calendario delle finestre di rilascio, approvazione esterna.</p>
+    </a>
+    <a class="nav-card" href="glossario.html">
+      <p class="kicker">Reference</p>
+      <h3>Glossario</h3>
+      <p>Sigle e termini (DBB, JCL, LPAR, UCD...) spiegati in una riga.</p>
+    </a>
+  </div>
+</main>
+
+<footer class="site">Demo interna — pipeline DevOps per z/OS. Vedi anche la <a href="../demo.html">demo interattiva delle finestre di rilascio</a>.</footer>
+</body>
+</html>

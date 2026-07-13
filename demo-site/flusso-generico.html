@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flusso generico — DevOps Pipeline z/OS</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">DevOps <span>z/OS</span></a>
+    <nav class="pages">
+      <a href="index.html">Panoramica</a>
+      <a href="flusso-generico.html" class="active">Flusso generico</a>
+      <a href="pipeline-tecnica.html">Pipeline tecnica</a>
+      <a href="personalizzazioni.html">Personalizzazioni</a>
+      <a href="glossario.html">Glossario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="kicker">Per un pubblico misto tecnico / business</p>
+  <h1>Il flusso, senza gergo tecnico</h1>
+  <p class="lead" style="color:var(--text-dim); max-width:70ch">
+    Le stesse fasi della pipeline viste dal punto di vista di "cosa succede e perché conta",
+    senza nomi di prodotto. Utile per allineare chi non lavora ogni giorno sul mainframe.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Fase</th><th>Cosa succede in pratica</th><th>Chi è coinvolto</th><th>Perché conta per la banca</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Sviluppo</strong></td>
+        <td>Lo sviluppatore modifica il codice nel proprio ambiente e fa una verifica in locale prima di condividerlo.</td>
+        <td>Sviluppatore</td>
+        <td>Gli errori vengono intercettati prima di entrare nel repository condiviso.</td>
+      </tr>
+      <tr>
+        <td><strong>2. Revisione e approvazione</strong></td>
+        <td>Il codice viene proposto come richiesta di modifica verso l'ambiente di collaudo; un collega la rivede e la approva.</td>
+        <td>Sviluppatore + revisore</td>
+        <td>Nessun codice entra in collaudo senza una revisione tracciata (principio dei "quattro occhi").</td>
+      </tr>
+      <tr>
+        <td><strong>3. Automazione</strong></td>
+        <td>L'approvazione fa partire automaticamente tutta la catena di compilazione e confezionamento, senza intervento manuale sul mainframe.</td>
+        <td>Sistema di automazione (nessuno)</td>
+        <td>Lo stesso processo, identico ogni volta: azzera l'errore umano e le scorciatoie.</td>
+      </tr>
+      <tr>
+        <td><strong>4. Compilazione e pacchettizzazione</strong></td>
+        <td>Il codice viene compilato, collegato e impacchettato in una "versione" pronta al rilascio, con la tracciabilità di cosa contiene.</td>
+        <td>Sistema di automazione</td>
+        <td>Ogni pacchetto è riproducibile e ricollegabile esattamente al commit e alla revisione di origine.</td>
+      </tr>
+      <tr>
+        <td><strong>5. Collaudo</strong></td>
+        <td>La nuova versione viene distribuita automaticamente nell'ambiente di test.</td>
+        <td>Sistema di automazione</td>
+        <td>Feedback rapido: l'ambiente di collaudo è sempre allineato all'ultima modifica approvata.</td>
+      </tr>
+      <tr>
+        <td><strong>6. Produzione</strong></td>
+        <td>La stessa versione, se ritenuta pronta, viene distribuita in produzione — ma non in automatico: solo in fasce orarie prestabilite e dopo un'approvazione dedicata, separata da quella del passo 2.</td>
+        <td>Responsabile del rilascio + strumento di approvazione esterno</td>
+        <td>Separazione dei ruoli, nessun rilascio a sorpresa, coerenza con le policy di change management della banca.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="card">
+    <h3>Il punto da ricordare</h3>
+    <p style="margin:0; color:var(--text-dim)">
+      La parte "meccanica" (compilare, impacchettare, distribuire in collaudo) è completamente automatica.
+      La parte che tocca il rischio operativo della banca — <em>chi</em> ha scritto cosa, <em>chi</em> l'ha
+      approvato, <em>quando</em> e <em>se</em> va in produzione — resta sempre sotto controllo umano,
+      con una traccia verificabile a posteriori.
+    </p>
+  </div>
+
+  <p><a href="pipeline-tecnica.html">→ Vedi lo stesso flusso a livello tecnico, con i tool coinvolti</a></p>
+</main>
+
+<footer class="site">Demo interna — pipeline DevOps per z/OS.</footer>
+</body>
+</html>
