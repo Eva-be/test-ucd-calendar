@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step della demo — DevOps Pipeline z/OS</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">DevOps <span>z/OS</span></a>
+    <nav class="pages">
+      <a href="index.html">Panoramica</a>
+      <a href="flusso-generico.html">Flusso generico</a>
+      <a href="pipeline-tecnica.html">Pipeline tecnica</a>
+      <a href="architettura.html">Architettura</a>
+      <a href="step-demo.html" class="active">Step demo</a>
+      <a href="personalizzazioni.html">Personalizzazioni</a>
+      <a href="glossario.html">Glossario</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="kicker">Copione per il presenter</p>
+  <h1>Step della demo live</h1>
+  <p class="lead" style="color:var(--text-dim); max-width:70ch">
+    Cosa cliccare e cosa dire, in ordine, per mostrare l'intero ciclo — da una modifica in VS Code al
+    deploy in produzione. Tre fasi: sviluppo e revisione, automazione fino al collaudo, promozione
+    e gate di produzione.
+  </p>
+
+  <div class="card" style="border-color:var(--border)">
+    <strong>Da preparare prima:</strong>
+    <span style="color:var(--text-dim)">un branch di sviluppo con una modifica pronta da committare,
+    accessi già autenticati via SSO (per non perdere tempo sul login durante la demo), il calendario
+    delle finestre di rilascio già configurato (vedi <a href="../demo-finestra-rilascio-martedi.md">guida</a>)
+    e un orario di demo che ricada — o volutamente non ricada — nella finestra di martedì 8–18, a seconda
+    se si vuole mostrare il deploy passare o essere bloccato.</span>
+  </div>
+
+  <h2 class="runbook-phase-h2" style="margin-top:2.2rem; padding-bottom:0.4rem; border-bottom:1px solid var(--border);">Fase 1 — Sviluppo e revisione</h2>
+  <ol class="runbook">
+    <li>
+      <p class="action">Apri VS Code e mostra una piccola modifica al codice (o a un JCL).</p>
+      <p class="say">Prima ancora di condividere qualsiasi cosa, lavoro nel mio ambiente abituale.</p>
+    </li>
+    <li>
+      <p class="action">Lancia la build personale con DBB e mostra l'esito verde.</p>
+      <p class="say">Verifico in locale che compili, prima di appesantire la pipeline condivisa.</p>
+    </li>
+    <li>
+      <p class="action">Commit e push su Git.</p>
+      <p class="say">Da qui in poi non tocco più nulla a mano sul mainframe.</p>
+    </li>
+    <li>
+      <p class="action">Apri GitHub e mostra la Pull Request dal branch di sviluppo verso il branch di collaudo, con il diff.</p>
+      <p class="say">Ogni modifica passa da una revisione tracciata prima di avvicinarsi a un ambiente condiviso.</p>
+    </li>
+    <li>
+      <p class="action">Approva la Pull Request.</p>
+      <p class="say">Questo click, non un comando lanciato a mano, è l'innesco di tutto quello che segue.</p>
+    </li>
+  </ol>
+
+  <h2 class="runbook-phase-h2" style="margin-top:2.2rem; padding-bottom:0.4rem; border-bottom:1px solid var(--border);">Fase 2 — Automazione e collaudo</h2>
+  <ol class="runbook">
+    <li>
+      <p class="action">Passa su Jenkins e mostra la vista multibranch: il job del branch di collaudo è appena partito da solo.</p>
+      <p class="say">Nessun trigger manuale: Jenkins ha ricevuto l'evento dalla PR approvata su GitHub.</p>
+    </li>
+    <li>
+      <p class="action">Apri il job in esecuzione e mostra gli stage in corso: checkout, Masticator, build DBB, packaging.</p>
+      <p class="say">Qui vedete il Masticator al lavoro sui JCL — è uno dei quattro elementi personalizzati per questo progetto.</p>
+    </li>
+    <li>
+      <p class="action">Mostra il metadata store di DBB con l'esito della build appena completata.</p>
+      <p class="say">Tracciabilità completa: cosa è stato compilato, con quali dipendenze, a partire da quale commit.</p>
+    </li>
+    <li>
+      <p class="action">Su IBM DevOps Deploy, mostra la nuova component version arrivata e il deploy già avvenuto in automatico in collaudo.</p>
+      <p class="say">In collaudo il ciclo si chiude da solo: dal commit all'ambiente di test, senza intervento umano.</p>
+    </li>
+  </ol>
+
+  <h2 class="runbook-phase-h2" style="margin-top:2.2rem; padding-bottom:0.4rem; border-bottom:1px solid var(--border);">Fase 3 — Promozione e gate di produzione</h2>
+  <ol class="runbook">
+    <li>
+      <p class="action">Apri la Pull Request di promozione dal branch di collaudo al branch di produzione e approvala.</p>
+      <p class="say">Stesso principio della fase 1, ma questa seconda revisione è specificamente il via libera per la produzione.</p>
+    </li>
+    <li>
+      <p class="action">Su Jenkins, mostra che parte la pipeline di produzione — un job diverso da quello di collaudo.</p>
+      <p class="say">Stessi passaggi di build, ma da qui in avanti le regole cambiano.</p>
+    </li>
+    <li>
+      <p class="action">Su IBM DevOps Deploy, mostra che il deploy in produzione <em>non</em> parte in automatico. Se si è fuori dalla finestra di martedì 8–18, prova a lanciarlo e mostra il blocco.</p>
+      <p class="say">Fuori dalla finestra concordata con la banca, il sistema impedisce il rilascio — non è una policy scritta da qualche parte, è imposta dallo strumento.</p>
+    </li>
+    <li>
+      <p class="action">Mostra la richiesta di approvazione inviata automaticamente al tool esterno di change management.</p>
+      <p class="say">Anche dentro la finestra giusta, il deploy resta in attesa finché non arriva un'autorizzazione esplicita, separata da chi ha scritto o revisionato il codice.</p>
+    </li>
+    <li>
+      <p class="action">Conferma l'approvazione sul tool esterno e torna su IBM DevOps Deploy: il deploy riprende ed esegue.</p>
+      <p class="say">Solo ora l'agente entra in azione sulla LPAR di produzione.</p>
+    </li>
+    <li>
+      <p class="action">Mostra il deploy completato sulla LPAR di produzione.</p>
+      <p class="say">È esattamente la stessa component version già verificata in collaudo — nessuna ricompilazione, nessuna sorpresa.</p>
+    </li>
+  </ol>
+
+  <div class="card" style="margin-top:2rem;">
+    <strong>Chiusura</strong>
+    <p style="color:var(--text-dim); margin:0.4rem 0 0">
+      Torna all'inizio e ricorda il login SSO usato per accedere a VS Code, Jenkins e IBM DevOps Deploy
+      durante tutta la demo: un'unica identità aziendale, tracciata, dall'editor fino alla produzione.
+    </p>
+  </div>
+
+  <p><a href="architettura.html">← Vedi il diagramma architetturale dei sistemi coinvolti</a></p>
+</main>
+
+<footer class="site">Demo interna — pipeline DevOps per z/OS.</footer>
+</body>
+</html>

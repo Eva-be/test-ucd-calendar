@@ -321,6 +321,65 @@ code {
 dl.glossary dt { font-weight: 700; margin-top: 1rem; }
 dl.glossary dd { margin: 0.2rem 0 0; color: var(--text-dim); }
 
+/* Architecture diagram */
+.arch-wrap { overflow-x: auto; margin: 1.5rem 0 2rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-elev); padding: 0.5rem; }
+.arch-svg { min-width: 980px; width: 100%; height: auto; display: block; }
+.arch-svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.arch-box { fill: var(--bg-elev); stroke: var(--border); stroke-width: 1.5; }
+.arch-box.custom { stroke: var(--badge-border); stroke-width: 1.8; }
+.arch-box.collaudo { fill: var(--accent-soft); }
+.arch-box.prod { fill: var(--badge-bg); stroke: var(--badge-border); }
+.arch-zone { fill: var(--bg); stroke: var(--border); stroke-dasharray: 4 3; }
+.arch-title { fill: var(--text); font-weight: 700; font-size: 13.5px; }
+.arch-sub { fill: var(--text-dim); font-size: 11px; }
+.arch-zone-label { fill: var(--text-dim); font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.arch-badge { fill: var(--badge); font-size: 10.5px; font-weight: 700; }
+.arch-line { stroke: var(--accent); stroke-width: 2; fill: none; }
+.arch-line-dashed { stroke: var(--text-dim); stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+.arrow-fill-solid { fill: var(--accent); }
+.arrow-fill-dashed { fill: var(--text-dim); }
+.arch-legend { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: 0.82rem; color: var(--text-dim); margin: 0.8rem 0.3rem 0; }
+.arch-legend span.swatch { display: inline-block; width: 1.1rem; height: 0.15rem; margin-right: 0.35rem; vertical-align: middle; }
+.arch-legend .swatch.solid { background: var(--accent); }
+.arch-legend .swatch.dashed { background: repeating-linear-gradient(90deg, var(--text-dim) 0 4px, transparent 4px 7px); }
+
+/* Runbook (step-by-step demo script) */
+.runbook { list-style: none; padding: 0; margin: 1rem 0 2rem; counter-reset: rstep; }
+.runbook .phase {
+  margin: 2.2rem 0 0.9rem;
+  font-size: 1.05rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.runbook .phase:first-child { margin-top: 0.5rem; }
+.runbook li {
+  counter-increment: rstep;
+  position: relative;
+  padding: 0 0 1.2rem 2.6rem;
+  border-left: 2px solid var(--border);
+  margin-left: 0.9rem;
+}
+.runbook li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.runbook li::before {
+  content: counter(rstep);
+  position: absolute;
+  left: -1.05rem;
+  top: -0.05rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (prefers-color-scheme: dark) { .runbook li::before { color: #08131d; } }
+.runbook .action { font-weight: 600; margin: 0 0 0.25rem; }
+.runbook .say { color: var(--text-dim); font-size: 0.9rem; margin: 0; font-style: italic; }
+
 footer.site {
   border-top: 1px solid var(--border);
   padding: 1.5rem 1.25rem;
